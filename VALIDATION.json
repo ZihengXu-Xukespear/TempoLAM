@@ -1,0 +1,149 @@
+{
+  "implementation": "TempoLAM",
+  "validation_scope": "100 unit/integration tests in isolated CUDA environment; seeded core GPU witness; real XR-1/DINO checkpoints with synthetic camera/state inputs",
+  "isolated_install": "Python 3.12.3, PyTorch 2.8.0+cu128, RTX 5090, pip check passed",
+  "unit_tests": {
+    "passed": 100,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 16.37,
+    "scope": "isolated Linux CUDA environment; unit tests plus separate GPU witnesses"
+  },
+  "cli_entrypoints_checked": {
+    "passed": 31,
+    "failed": 0,
+    "check": "--help in installed CUDA environment"
+  },
+  "python_ast_files_checked": 75,
+  "privacy_scan": "text_and_filename_scan_passed",
+  "excluded_assets_scan": "passed",
+  "parameters": {
+    "TempoLAMCore": {
+      "all_added": 3989313,
+      "online": 3561537,
+      "training_only": 427776,
+      "trainable": 3989313
+    },
+    "PoolingECE": {
+      "all_added": 3982449,
+      "online": 3554673,
+      "training_only": 427776,
+      "trainable": 3982449
+    },
+    "GRUECE": {
+      "all_added": 3998657,
+      "online": 3570881,
+      "training_only": 427776,
+      "trainable": 3998657
+    }
+  },
+  "gpu_validation": "RTX 5090 real checkpoint inference and conditioning gradients passed",
+  "real_checkpoint_and_simulator_validation": "Real XR-1 and DINO loaded on CUDA; native action parity and two conditioning updates passed; full simulator evaluation not run",
+  "resume_validation": "RNG restored; FP32 numerical agreement atol=1e-7 rtol=1e-5",
+  "early_stopping": {
+    "default": "disabled_fixed_budget",
+    "legacy_opt_in": "--legacy-early-stopping",
+    "legacy_patience": 3,
+    "best_selection": "validation_action_loss",
+    "mid_epoch_budget_validation": true
+  },
+  "release_status": "GPU source package validated; no full training or benchmark rerun",
+  "current_dependency_install_and_simulator_validation": "XR-1/analysis/UVD/data isolated environment installed; simulator evaluation not run",
+  "checked_at_beijing": "2026-11-23T00:14:15.013718+08:00",
+  "test_environment": {
+    "numpy": "2.2.5",
+    "pillow": "12.3.0",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.18.1",
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0+cu128",
+    "transformers": "4.57.1",
+    "python": "3.12.3"
+  },
+  "physical_retiming": "Uniform finite-grid command-reference samples tested; intermediate waypoints/states may be lost; physical trajectory not measured",
+  "deployed_full_parameters": 3561537,
+  "json_files_checked": 15,
+  "fine_tuning_precision": "FP32 conditioning parameters; native frozen backbone BF16; conditioning gradients tested on CUDA",
+  "auxiliary_loss_reduction": "Per-objective valid sample counts across the effective batch; old checkpoints retain legacy per-unroll reduction",
+  "native_preprocessing": "Shared pinned RoboCasa three-camera crop/prompts and cache recipe; RoboDojo dense export verifies 25Hz intervals",
+  "manuscript": "TempoLAM_full_EN_20261122.pdf",
+  "manuscript_sha256": "4cd0dc3169bf62a45a70724ce7e324825f6bc938b4593d5160f9b3e3d5c8b6c7",
+  "historical_result_validation": "Selected historical retrieval and native baseline timing values recomputed; historical model/protocol differs from current implementation; current-paper result lineage not established",
+  "package_build": {
+    "version": "0.2.0",
+    "builder_python": "3.12.3",
+    "verification": "isolated Linux source installation; pip check and installed-package unit/integration tests passed"
+  },
+  "observation_protocol": "RoboCasa nominal 0.1s observations, independent indices over complete 20Hz control rows; off-grid queries preserve action targets",
+  "supervision_protocol": "Boundary and endpoint targets use actual decision/entry indices; unsampled frames enter targets only",
+  "event_command_window": "Starts at actual event-entry decision time; ends at latest observation; EMA retains observation timestamps",
+  "locked_environment_tests": {
+    "passed": 100,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 16.37,
+    "scope": "isolated Linux CUDA environment; unit tests plus separate GPU witnesses"
+  },
+  "original_random_tempo_schedule": "matching_original_run_receipts_not_located",
+  "release_version": "0.2.0",
+  "delivery_scope": "simulation_only; scripts/configs/tests without datasets or weights",
+  "source_pipeline": "download scripts -> raw conversion -> frozen features/language -> split/native cache -> train/validation -> selected checkpoint -> calibration -> official evaluation receipts",
+  "actual_formal_training_started": false,
+  "full_dataset_download_executed": false,
+  "full_native_simulator_execution": false,
+  "native_cuda_profile": "XR-1 profile validated on RTX5090; existing native RoboDojo FlashAttention2.8.3 BF16 kernel verified; RoboDojo full simulator not run",
+  "native_gpu_witness": {
+    "status": "passed",
+    "input_kind": "seeded synthetic camera/state fixture",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "feature_shape": [
+      4,
+      1536
+    ],
+    "language_shape": [
+      2560
+    ],
+    "action_shape": [
+      1,
+      16,
+      60
+    ],
+    "zero_residual_native_max_abs_difference": 0.0,
+    "native_parity_atol": 0.02,
+    "native_parity_rtol": 0.02,
+    "gradient_steps": 2,
+    "action_losses": [
+      0.24871838092803955,
+      0.24243979156017303
+    ],
+    "backbone_frozen": true,
+    "peak_reserved_gib": 10.333984375,
+    "scope": "Real checkpoint loading, DINO features, native action decoding and conditioning gradients; not task-success evaluation"
+  },
+  "installed_python_modules_matched": 21,
+  "a800_release_check_20261208": {
+    "scope": "Source-wheel install using an existing pinned dependency environment. Synthetic observations and two synthetic trajectories. No official simulator episode was executed in this check.",
+    "python": "3.12.16",
+    "gpu": "NVIDIA A800-SXM4-80GB",
+    "torch": "2.8.0+cu128",
+    "dependency_version_errors": [],
+    "tests_passed": 100,
+    "tests_skipped": 0,
+    "native_action_shape": [
+      1,
+      16,
+      60
+    ],
+    "native_zero_residual_max_abs_difference": 0.0,
+    "native_conditioning_gradient_steps": 2,
+    "training_cli": {
+      "completed_epochs": 1,
+      "optimizer_updates": 1,
+      "validation_checks": 1,
+      "best_checkpoint_written": true,
+      "calibrated_checkpoint_written": true
+    }
+  }
+}

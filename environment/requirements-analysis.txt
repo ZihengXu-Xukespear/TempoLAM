@@ -1,0 +1,5 @@
+-r requirements-core.txt
+scikit-learn==1.7.2
+scipy==1.18.1
+matplotlib==3.10.5
+Pillow==12.3.0

@@ -1,0 +1,5 @@
+{
+  "min_interval": 18,
+  "smooth_method": "kernel",
+  "gamma": 0.08
+}

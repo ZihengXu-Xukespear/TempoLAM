@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "note": "Release source pins; not a claim that all historical experiments used these exact revisions. Weights remain external.",
+  "repositories": [
+    {
+      "name": "xr1",
+      "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1.git",
+      "revision": "0dd7aef8dc87296246aae812a1f59ccb708e5546"
+    },
+    {
+      "name": "dinov2",
+      "url": "https://github.com/facebookresearch/dinov2.git",
+      "revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8"
+    },
+    {
+      "name": "uvd",
+      "url": "https://github.com/zcczhang/UVD.git",
+      "revision": "e7d657a35912273604edeb1f1d7016bdfc206596"
+    },
+    {
+      "name": "robocasa",
+      "url": "https://github.com/robocasa/robocasa.git",
+      "revision": "7bfc60c9d26c02506d4265cbe0e86b35e6e25d42"
+    },
+    {
+      "name": "robodojo",
+      "url": "https://github.com/RoboDojo-Benchmark/RoboDojo.git",
+      "revision": "f57e1633ffed59761bc8e568cfe7530c4b33381c"
+    },
+    {
+      "name": "xpolicylab",
+      "url": "https://github.com/XPolicyLab/XPolicyLab.git",
+      "revision": "5d0be1499634d3176258c8f2e31f5fe816497b0a"
+    },
+    {
+      "name": "isaaclab",
+      "url": "https://github.com/yuechen0614/IsaacLab.git",
+      "revision": "afca7b09d60d8beb9c1cb28b43066499940b969b"
+    },
+    {
+      "name": "curobo",
+      "url": "https://github.com/yuechen0614/curobo.git",
+      "revision": "d17b54ce32cba095c0b000c4c58777075d11de0e"
+    }
+  ],
+  "weights": [
+    {
+      "name": "xr1_robocasa365",
+      "repository": "XiaomiRobotics/Xiaomi-Robotics-1-RoboCasa365",
+      "revision": "3a6d0293bfa90759d34a7fc48c2c62413cd7bcf4",
+      "provenance": "download metadata; live repository access not validated in packaging run"
+    },
+    {
+      "name": "dinov2_vitb14",
+      "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth"
+    },
+    {
+      "name": "xr1_native_robodojo",
+      "format": "config.py plus last.ckpt/checkpoint/mp_rank_00_model_states.pt",
+      "instructions": "Use the checkpoint referenced by the pinned XPolicyLab Xiaomi_Robotics_1 README; preserve its native normalization config. Record file hashes locally."
+    }
+  ],
+  "robodojo_gitlinks": {
+    "XPolicyLab": "5d0be1499634d3176258c8f2e31f5fe816497b0a",
+    "third_party/IsaacLab": "afca7b09d60d8beb9c1cb28b43066499940b969b",
+    "third_party/curobo": "d17b54ce32cba095c0b000c4c58777075d11de0e"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "tempolam-rtx5090",
+  "python": "3.12",
+  "platform": "Linux x86_64",
+  "gpu": "NVIDIA RTX 5090",
+  "cuda_wheel": "cu128",
+  "profiles": [
+    "xr1",
+    "analysis",
+    "uvd",
+    "data"
+  ],
+  "venv": "/srv/tempolam/envs/rtx5090",
+  "source": "/srv/tempolam/code",
+  "assets_root": "/srv/tempolam/assets",
+  "runs_root": "/srv/tempolam/runs",
+  "policy_environment": "python scripts/install_environment.py --venv /srv/tempolam/envs/rtx5090 --profile xr1 analysis uvd data --torch-build cu128",
+  "verification": "python scripts/check_environment.py --profile xr1 analysis uvd data --output /srv/tempolam/runs/environment.json && python scripts/check_gpu.py --output /srv/tempolam/runs/gpu-witness.json",
+  "validated_driver": "580.105.08",
+  "package_lock": "environment/requirements-rtx5090-lock.txt",
+  "seed": 42,
+  "device": "cuda:0"
+}

@@ -1,0 +1,14 @@
+{
+  "benchmark": "robocasa",
+  "variant": "atm_only",
+  "seed": 42,
+  "model": {},
+  "learning_rate": 2e-05,
+  "unroll": 16,
+  "effective_batch": 64,
+  "finetune_backbone": false,
+  "control_hz": 20,
+  "horizon": 16,
+  "epochs": 10,
+  "boundary_threshold": 0.5
+}

@@ -1,0 +1,11 @@
+-r requirements-core.txt
+torchvision==0.23.0
+transformers==4.57.1
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+safetensors==0.8.0
+Pillow==12.3.0
+accelerate==1.15.0
+h5py==3.16.0
+PyYAML==6.0.3
+einops==0.8.2

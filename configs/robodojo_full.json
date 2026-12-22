@@ -1,0 +1,18 @@
+{
+  "benchmark": "robodojo",
+  "variant": "full",
+  "seed": 42,
+  "model": {},
+  "learning_rate": 2e-05,
+  "unroll": 16,
+  "effective_batch": 64,
+  "finetune_backbone": false,
+  "control_hz": 25,
+  "horizon": 30,
+  "native_loader": "tempolam.robodojo:load_robodojo_bridge",
+  "native_loader_kwargs": {
+    "policy_root": "PATH_TO_XPOLICYLAB/policy/Xiaomi_Robotics_1"
+  },
+  "epochs": 10,
+  "boundary_threshold": 0.5
+}

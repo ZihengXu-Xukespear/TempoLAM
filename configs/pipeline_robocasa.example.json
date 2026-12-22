@@ -1,0 +1,22 @@
+{
+  "benchmark": "robocasa",
+  "work_root": "../../TempoLAM_runs/robocasa-full",
+  "raw_manifest": "../../TempoLAM_assets/raw/robocasa/manifest.json",
+  "raw_root": "../../TempoLAM_assets/raw/robocasa",
+  "training_config": "robocasa_full.json",
+  "xr1_checkpoint": "../../TempoLAM_assets/models/xr1-robocasa",
+  "processor": "../../TempoLAM_assets/models/xr1-robocasa",
+  "dinov2_source": "../../TempoLAM_assets/upstreams/dinov2",
+  "dinov2_weights": "../../TempoLAM_assets/models/dinov2/dinov2_vitb14_pretrain.pth",
+  "uvd_config": "uvd_default.json",
+  "device": "cuda",
+  "epochs": 10,
+  "evaluations": [
+    {
+      "name": "main",
+      "plan": "../../TempoLAM_assets/plans/robocasa-main.json",
+      "config": "inference_robocasa.example.json"
+    }
+  ],
+  "calibration_device": "cuda"
+}

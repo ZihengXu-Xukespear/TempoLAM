@@ -1,0 +1,27 @@
+{
+  "benchmark": "robodojo",
+  "work_root": "../../TempoLAM_runs/robodojo-full",
+  "raw_manifest": "../../TempoLAM_assets/raw/robodojo/manifest.json",
+  "raw_root": "../../TempoLAM_assets/raw/robodojo",
+  "training_config": "robodojo_full.json",
+  "xr1_checkpoint": "../../TempoLAM_assets/models/xr1-robodojo/ckpt/RoboDojo/Xiaomi_Robotics_1/RoboDojo-sim-arx_x5-ee-0",
+  "processor": "../../TempoLAM_assets/models/robodojo-processor",
+  "hub_cache": "../../TempoLAM_assets/models/hub-cache",
+  "policy_root": "../../TempoLAM_assets/upstreams/robodojo/XPolicyLab/policy/Xiaomi_Robotics_1",
+  "robodojo_root": "../../TempoLAM_assets/upstreams/robodojo",
+  "policy_python": "../../TempoLAM_assets/env/policy/bin/python",
+  "simulator_python": "../../TempoLAM_assets/env/simulator/bin/python",
+  "dinov2_source": "../../TempoLAM_assets/upstreams/dinov2",
+  "dinov2_weights": "../../TempoLAM_assets/models/dinov2/dinov2_vitb14_pretrain.pth",
+  "uvd_config": "uvd_default.json",
+  "device": "cuda",
+  "epochs": 10,
+  "evaluations": [
+    {
+      "name": "official",
+      "plan": "../../TempoLAM_assets/plans/robodojo.json",
+      "config": "robodojo_deploy.example.json"
+    }
+  ],
+  "calibration_device": "cuda"
+}

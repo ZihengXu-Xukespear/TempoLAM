@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "tempolam"
+version = "0.2.0"
+description = "Causal event and adaptive tempo policy conditioning"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy>=1.24", "torch>=2.2"]
+[project.optional-dependencies]
+vision = ["torchvision", "Pillow", "transformers", "safetensors"]
+analysis = ["scikit-learn", "matplotlib"]
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"tempolam._vendor.uvd" = ["LICENSE", "*.txt", "*.md"]
