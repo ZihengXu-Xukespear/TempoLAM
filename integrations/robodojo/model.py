@@ -10,6 +10,7 @@ from PIL import Image
 from XPolicyLab.policy.Xiaomi_Robotics_1.model import Model as NativeModel, _extract_image
 from tempolam.policy import load_policy_components,instruction_vector
 from tempolam.robodojo import NativeTrajectoryReader,issued_command_history
+from tempolam.robodojo_attention import native_attention
 from tempolam.runtime import RuntimeState,observe,step
 from tempolam.xr1 import XR1Bridge
 from tempolam.preprocessing import DINOFeatures
@@ -18,7 +19,10 @@ class Model(NativeModel):
     def __init__(self,model_cfg):
         self.tempo_control_hz=float(model_cfg.get("control_hz",25.))
         if self.tempo_control_hz!=25.:raise ValueError("RoboDojo protocol uses 25 Hz")
-        super().__init__(model_cfg)
+        from XPolicyLab.policy.Xiaomi_Robotics_1.model import _add_xr1_to_path
+        _add_xr1_to_path()
+        with native_attention():
+            super().__init__(model_cfg)
         self.tempo_variant=model_cfg.get("variant","full")
         self.tempo_core,self.tempo_statistics,self.tempo_threshold,self.tempo_instruction_cache=load_policy_components(model_cfg,self.model,self.device)
         if self.tempo_core is not None:

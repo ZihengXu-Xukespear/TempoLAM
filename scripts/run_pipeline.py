@@ -13,14 +13,11 @@ def main():
     p.add_argument('--through', choices=['features', 'language', 'prepare', 'train', 'calibrate', 'evaluate'], default='evaluate')
     a = p.parse_args()
     package = Path(__file__).resolve().parents[1]
-    cfg = load_pipeline(a.config, package)
+    cfg = load_pipeline(a.config, package, through=a.through)
     if a.execute:
         result = execute_pipeline(cfg, package, a.through, a.resume)
     else:
-        stages, selected = build_plan(cfg, package)
-        if a.through != 'evaluate':
-            name = a.through if a.through != 'calibrate' or cfg['resolved_training']['variant'] != 'atm_only' else 'train'
-            stages = stages[:next(i for i, s in enumerate(stages) if s['name'] == name)+1]
+        stages, selected = build_plan(cfg, package, through=a.through)
         result = {'mode': 'plan_only', 'stages': stages, 'selected_checkpoint': str(selected),
                   'evaluation_configured': bool(cfg['evaluations'])}
     print(json.dumps(result, indent=2))

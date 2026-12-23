@@ -25,8 +25,18 @@ def rollout(policy, env, entry, config):
     interval = float(config.get("observation_interval", .1))
     if interval <= 0:
         raise ValueError("Observation interval must be positive")
+    speed_protocol = config.get("speed_protocol", "aligned_v2")
+    if intervention == "speed" and speed_protocol not in ("aligned_v2", "uniform_v1"):
+        raise ValueError("Unknown speed_protocol. Use aligned_v2 or uniform_v1.")
+    aligned = intervention == "speed" and speed_protocol == "aligned_v2"
+    replan_observations = approximated_chunks = 0
     retimer = load_symbol(config["retimer"]) if intervention == "speed" and config.get("retimer") else None
     while steps < env.horizon and not done and not success:
+        # Odd-length chunks can end between regular observations. Give XR-1,
+        # ECE and ATM the same latest frame without shifting the sampling clock.
+        if aligned and steps / env.control_hz > last_observed + 1e-9:
+            policy.observe(observation, steps / env.control_hz)
+            replan_observations += 1
         actions = np.asarray(policy.act())
         if actions.ndim != 2 or not len(actions):
             raise ValueError("Expected a nonempty native action chunk")
@@ -41,9 +51,11 @@ def rollout(policy, env, entry, config):
             motion = [j for j in config["motion_indices"] if j < width]
             discrete = [j for j in config["discrete_indices"] if j < width]
             expected_ticks = max(1, int(np.floor(len(actions)/scale+.5)))
+            details = {}
+            options = {} if retimer else dict(preserve_turns=aligned, diagnostics=details)
             actions = np.asarray((retimer or retime_actions)(
-                actions, scale, motion, discrete,
-                config.get("incremental_actions", True)))
+                actions, scale, motion, discrete, config.get("incremental_actions", True), **options))
+            approximated_chunks += int(details.get("approximated", False))
             if actions.shape != (expected_ticks, width) or not np.isfinite(actions).all():
                 raise ValueError("Retimer returned invalid commands or a duration inconsistent with the control grid")
         sample_interval = interval * (scale if intervention == "observation" else 1.)
@@ -61,6 +73,10 @@ def rollout(policy, env, entry, config):
                 break
         chunk += 1
     result = dict(success=success, steps=steps, error=None)
+    if intervention == "speed":
+        result.update(speed_protocol=speed_protocol, replan_observations=replan_observations)
+        if aligned and not retimer:
+            result["approximated_chunks"] = approximated_chunks
     if "score" in info:
         result["score"] = float(info["score"])
     return result
@@ -72,6 +88,10 @@ def rollout_summary(rows, plan, protocol, config):
     summary = aggregate(rows)
     summary["protocol"] = protocol
     if any(e.get("intervention") == "speed" for e in plan):
+        summary["speed_protocol"] = config.get("speed_protocol", "aligned_v2")
+        summary["replan_observations"] = sum(row.get("replan_observations", 0) for row in rows)
+        if summary["speed_protocol"] == "aligned_v2" and not config.get("retimer"):
+            summary["approximated_chunks"] = sum(row.get("approximated_chunks", 0) for row in rows)
         summary["retiming_scope"] = config.get("retimer") or "command_coordinates_only"
         summary["physical_path_verification"] = "not measured by this evaluation"
     return summary

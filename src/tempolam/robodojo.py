@@ -42,7 +42,9 @@ def load_robodojo_bridge(checkpoint,device="cuda:0",finetune=False,policy_root=N
     _install_xr1(policy_root)
     from mibot.server.deploy import load_model
     from .xr1 import XR1Bridge
-    _,model=load_model(str(checkpoint),str(device))
+    from .robodojo_attention import native_attention
+    with native_attention():
+        _,model=load_model(str(checkpoint),str(device))
     return XR1Bridge(model.to(device),finetune=finetune)
 
 

@@ -20,6 +20,13 @@ def main():
     p.add_argument("--source-paths",help="JSON name-to-local-checkout mapping for pinned upstream repos");p.add_argument("--output")
     a=p.parse_args();root=Path(__file__).resolve().parents[1];expected={}
     for name in a.profile:expected.update(requirements(root/"environment"/("requirements-"+name+".txt")))
+    import torch
+    attention = None
+    if 'robodojo-policy' in a.profile:
+        from tempolam.robodojo_attention import select_attention
+        attention = select_attention()
+        if attention == "sdpa":
+            expected.pop("flash-attn", None)
     found={};errors=[]
     for name,wanted in expected.items():
         try:version=metadata.version(name)
@@ -35,11 +42,12 @@ def main():
             sha=proc.stdout.strip();dirty=subprocess.run(["git","-C",paths[item["name"]],"status","--porcelain","--untracked-files=no"],capture_output=True,text=True)
             sources[item["name"]]=dict(expected=item["revision"],installed=sha,tracked_changes=bool(dirty.stdout.strip()))
             if proc.returncode or sha!=item["revision"] or dirty.returncode or dirty.stdout.strip():errors.append("Source revision/cleanliness mismatch: "+item["name"])
-    import torch
     cuda=dict(available=torch.cuda.is_available(),version=torch.version.cuda,device_count=torch.cuda.device_count(),devices=[])
     for i in range(torch.cuda.device_count()):cuda["devices"].append(dict(index=i,name=torch.cuda.get_device_name(i),capability=list(torch.cuda.get_device_capability(i))))
     if not cuda["available"]:errors.append("CUDA is unavailable; install the cu128 policy environment and verify the NVIDIA driver")
     result=dict(python=platform.python_version(),packages=found,cuda=cuda,sources=sources,errors=errors)
+    if attention:
+        result["robodojo_attention"] = attention
     text=json.dumps(result,indent=2);print(text)
     if a.output:Path(a.output).write_text(text+"\n")
     raise SystemExit(bool(errors))

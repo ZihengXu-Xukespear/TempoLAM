@@ -79,7 +79,7 @@ def source_identity(path):
     return value.hexdigest()
 
 
-def load_pipeline(path, package):
+def load_pipeline(path, package, through="evaluate"):
     path = Path(path).resolve()
     cfg = json.loads(path.read_text(encoding='utf-8-sig'))
     if cfg.get('benchmark') not in ('robocasa', 'robodojo'):
@@ -89,7 +89,10 @@ def load_pipeline(path, package):
         if not cfg.get(key):
             raise ValueError('Missing pipeline field: ' + key)
         cfg[key] = str(resolve_path(path.parent, cfg[key]))
-    for key in ('policy_root', 'robodojo_root', 'policy_python', 'simulator_python', 'hub_cache'):
+    optional_paths = ['policy_root', 'hub_cache']
+    if through == 'evaluate':
+        optional_paths.extend(('robodojo_root', 'policy_python', 'simulator_python'))
+    for key in optional_paths:
         if cfg.get(key):
             cfg[key] = str(resolve_path(path.parent, cfg[key]))
     if cfg['benchmark'] == 'robodojo' and not cfg.get('policy_root'):
@@ -118,17 +121,23 @@ def load_pipeline(path, package):
     if cfg['benchmark'] == 'robodojo':
         training['native_loader_kwargs'] = dict(training.get('native_loader_kwargs', {}), policy_root=cfg['policy_root'])
     cfg['resolved_training'] = training
+    if through != 'evaluate':
+        # Do not parse unfinished job definitions or resolve simulator paths.
+        cfg['evaluations'] = []
+        return cfg
     for job in cfg.setdefault('evaluations', []):
         if not re.fullmatch(r'[A-Za-z0-9_-]+', job.get('name', '')):
             raise ValueError('Evaluation names must be simple unique directory names')
         for key in ('plan', 'config'):
+            if not job.get(key):
+                raise ValueError('Evaluation requires ' + key)
             job[key] = str(resolve_path(path.parent, job[key]))
     if len({x['name'].casefold() for x in cfg['evaluations']}) != len(cfg['evaluations']):
         raise ValueError('Repeated evaluation name')
     return cfg
 
 
-def build_plan(cfg, package, python=sys.executable):
+def build_plan(cfg, package, python=sys.executable, through="evaluate"):
     package, work = Path(package), Path(cfg['work_root'])
     def command(script, **args):
         result = [python, str(package / 'scripts' / script)]
@@ -159,7 +168,17 @@ def build_plan(cfg, package, python=sys.executable):
         stages.append(dict(name='calibrate', command=command('calibrate_boundary.py', checkpoint=work / 'run' / 'best.pt',
             manifest=work / 'prepared' / 'manifest.json', data_root=work / 'prepared', output=selected,
             device=cfg.get('calibration_device', cfg.get('device', 'cuda'))), outputs=[str(selected), str(selected) + '.calibration.json']))
+    if through != 'evaluate':
+        stop = next((i for i, stage in enumerate(stages) if stage['name'] == through), None)
+        if stop is None and through == 'calibrate' and selected.name == 'best.pt':
+            stop = len(stages)-1
+        if stop is None:
+            raise ValueError('Unknown stopping stage')
+        return stages[:stop+1], selected
     for job in cfg['evaluations']:
+        for key in ('plan','config'):
+            if not job.get(key):
+                raise ValueError('Evaluation requires ' + key)
         args = dict(config=work / 'config' / 'evaluation' / (job['name'] + '.json'), plan=job['plan'], output=work / 'evaluation' / job['name'])
         script = 'evaluate.py'
         if cfg['benchmark'] == 'robodojo':
@@ -207,29 +226,21 @@ def validate_stage(stage, cfg):
 
 
 def _execute_pipeline(cfg, package, through='evaluate', resume=False, runner=subprocess.run):
-    all_stages, selected = build_plan(cfg, package)
-    stages=all_stages
+    stages, selected = build_plan(cfg, package, through=through)
     if through == 'evaluate' and not cfg['evaluations']:
         raise ValueError('Supply frozen evaluation plans, or explicitly stop with --through train/calibrate')
-    if through != 'evaluate':
-        stop = next((i for i, stage in enumerate(stages) if stage['name'] == through), None)
-        if stop is None and through == 'calibrate':
-            stop = next(i for i, stage in enumerate(stages) if stage['name'] == 'train')
-        if stop is None:
-            raise ValueError('Unknown stopping stage')
-        stages = stages[:stop+1]
     work = Path(cfg['work_root'])
     # Pin code and small configuration content; bulk assets use metadata inventory.
     code = {str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest()
             for folder in ('src', 'scripts') for p in sorted((Path(package) / folder).rglob('*.py'))}
     input_files = [cfg[key] for key in ('raw_manifest', 'training_config', 'uvd_config')]
-    input_files += [job[key] for job in cfg['evaluations'] for key in ('plan', 'config')]
     small_inputs = {str(p): hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in input_files}
     asset_roots = [cfg[key] for key in ('raw_root', 'xr1_checkpoint', 'processor', 'dinov2_source', 'dinov2_weights')]
     if cfg.get('hub_cache'):
         asset_roots.append(cfg['hub_cache'])
-    upstream={key:source_identity(cfg[key]) for key in ('policy_root','robodojo_root') if cfg.get(key)}
-    identity = digest_json({'config': cfg, 'code': code, 'inputs': small_inputs, 'asset_metadata': inventory(asset_roots), 'upstream_source':upstream})
+    upstream = {'policy_root': source_identity(cfg['policy_root'])} if cfg.get('policy_root') else {}
+    training_cfg={k:v for k,v in cfg.items() if k not in ('evaluations','robodojo_root','policy_python','simulator_python')}
+    identity = digest_json({'config': training_cfg, 'code': code, 'inputs': small_inputs, 'asset_metadata': inventory(asset_roots), 'upstream_source':upstream})
     receipt_path = work / 'pipeline_receipt.json'
     if work.exists():
         if not resume or not receipt_path.is_file():
@@ -248,7 +259,20 @@ def _execute_pipeline(cfg, package, through='evaluate', resume=False, runner=sub
     (work / 'config').mkdir(exist_ok=True)
     (work / 'config' / 'evaluation').mkdir(exist_ok=True)
     (work / 'config' / 'training.json').write_text(json.dumps(cfg['resolved_training'], indent=2), encoding='utf-8')
-    for job in cfg['evaluations']:
+    jobs = cfg['evaluations'] if through == 'evaluate' else []
+    evaluation_identities = {}
+    eval_runtime = {}
+    if jobs and cfg['benchmark'] == 'robodojo':
+        eval_runtime = {key: cfg[key] for key in ('robodojo_root','policy_python','simulator_python')}
+        eval_runtime['source'] = source_identity(cfg['robodojo_root'])
+    for job in jobs:
+        # Each evaluation is pinned separately so future jobs can be added on resume.
+        eval_inputs = {key: hashlib.sha256(Path(job[key]).read_bytes()).hexdigest() for key in ('plan','config')}
+        stage_name = 'evaluate-' + job['name']
+        evaluation_identities[stage_name] = digest_json([job,eval_inputs,eval_runtime,str(selected)])
+        old = receipt['stages'].get(stage_name)
+        if old and old.get('evaluation_identity') != evaluation_identities[stage_name]:
+            raise ValueError('Evaluation inputs changed: ' + job['name'] + '; use a new evaluation name')
         inference = json.loads(Path(job['config']).read_text())
         inference.update(tempolam_checkpoint=str(selected), dinov2_source=cfg['dinov2_source'], dinov2_weights=cfg['dinov2_weights'], variant=cfg['resolved_training']['variant'])
         inference['xr1_checkpoint' if cfg['benchmark'] == 'robocasa' else 'model_dir'] = cfg['xr1_checkpoint']
@@ -271,6 +295,8 @@ def _execute_pipeline(cfg, package, through='evaluate', resume=False, runner=sub
             raise FileExistsError('Incomplete stage outputs preserved: ' + stage['name'] + '; use a new work_root or inspect and resume the underlying training CLI explicitly')
         receipt['complete'] = False
         receipt['stages'][stage['name']] = {'status': 'running', 'command': stage['command']}
+        if stage['name'] in evaluation_identities:
+            receipt['stages'][stage['name']]['evaluation_identity'] = evaluation_identities[stage['name']]
         save()
         try:
             with (work / (stage['name'] + '.log')).open('w', encoding='utf-8') as log:
@@ -282,9 +308,13 @@ def _execute_pipeline(cfg, package, through='evaluate', resume=False, runner=sub
             save()
             raise
         save()
-    completed=[stage['name'] for stage in all_stages if receipt['stages'].get(stage['name'],{}).get('status')=='complete']
-    receipt['completed_through'] = 'evaluate' if completed and completed[-1].startswith('evaluate-') and len(completed)==len(all_stages) else (completed[-1] if completed else None)
-    receipt['complete'] = bool(cfg['evaluations']) and len(completed)==len(all_stages)
+    # A shorter resume verifies a prefix without rolling back later progress.
+    if jobs:
+        receipt.update(complete=True, completed_through='evaluate')
+    elif not receipt['complete']:
+        completed = [name for name, item in receipt['stages'].items()
+                     if item['status']=='complete' and not name.startswith('evaluate-')]
+        receipt['completed_through'] = completed[-1]
     best=work/'run'/'best.pt'
     receipt['selected_checkpoint'] = str(selected) if selected.exists() else (str(best) if best.exists() else None)
     save()

@@ -155,6 +155,70 @@ class SimulationPipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(FileExistsError, 'Incomplete'):
                 execute_pipeline(cfg, ROOT, through='features', resume=True, runner=fail)
 
+    def test_prepare_ignores_missing_evaluation_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            cfg=self.make_config(root)
+            cfg.update(benchmark='robodojo', policy_root=str(root/'assets'),
+                       evaluations=[dict(name='later',plan=str(root/'missing.json'),config=str(root/'missing-config.json'))])
+            cfg['resolved_training']['benchmark']='robodojo'
+            def fail(*args, **kwargs):
+                raise RuntimeError('stage reached')
+            with patch('tempolam.pipeline.source_identity', return_value='policy-hash') as identity, \
+                    self.assertRaisesRegex(RuntimeError, 'stage reached'):
+                execute_pipeline(cfg, ROOT, through='prepare', runner=fail)
+            identity.assert_called_once_with(cfg['policy_root'])
+
+    def test_partial_pipeline_does_not_require_finished_evaluation_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg = self.make_config(root)
+            cfg['evaluations'] = [{'name': 'pending'}]
+            path = root / 'train_only.json'
+            path.write_text(json.dumps(cfg))
+            for stop in ('prepare', 'train', 'calibrate'):
+                partial = load_pipeline(path, ROOT, through=stop)
+                stages, _ = build_plan(partial, ROOT, through=stop)
+                self.assertEqual(stages[-1]['name'], stop)
+            with self.assertRaisesRegex(ValueError, 'Evaluation requires plan'):
+                load_pipeline(path, ROOT)
+
+    def test_evaluation_inputs_are_pinned_per_job(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            cfg=self.make_config(root)
+            (root/'plan').write_text('[]')
+            (root/'inference').write_text('{}')
+            cfg['evaluations']=[dict(name='first',plan=str(root/'plan'),config=str(root/'inference'))]
+            def runner(command, **kwargs):
+                script=Path(command[1]).name
+                work=root/'work'
+                if script == 'evaluate.py':
+                    out=Path(command[command.index('--output')+1])
+                    out.mkdir(parents=True)
+                    (out/'summary.json').write_text('{"complete":true}')
+                else:
+                    out=Path(command[command.index('--output')+1])
+                    if script in ('prepare_features.py','prepare_language.py'):
+                        out.mkdir()
+                    elif script == 'prepare_training_data.py':
+                        out.mkdir()
+                    elif script == 'train.py':
+                        out.mkdir()
+                        for name in ('best.pt','last.pt','metrics.jsonl'):
+                            (out/name).write_text('test')
+                        (out/'training_summary.json').write_text('{"selected_checkpoint":"best.pt","optimizer_updates":1,"validation_checks":1,"best_val_action_loss":1}')
+                    elif script == 'calibrate_boundary.py':
+                        out.write_text('test')
+                        Path(str(out)+'.calibration.json').write_text('{"split":"val","queries":1}')
+            with patch('tempolam.pipeline.validate_stage'):
+                execute_pipeline(cfg,ROOT,runner=runner)
+                cfg['evaluations'].append(dict(name='second',plan=str(root/'plan'),config=str(root/'inference')))
+                self.assertTrue(execute_pipeline(cfg,ROOT,resume=True,runner=runner)['complete'])
+                (root/'plan').write_text('[1]')
+                with self.assertRaisesRegex(ValueError,'Evaluation inputs changed'):
+                    execute_pipeline(cfg,ROOT,resume=True,runner=runner)
+
     def test_atm_only_selects_best_and_robodojo_uses_native_chain(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
