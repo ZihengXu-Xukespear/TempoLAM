@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40" viewBox="0 0 90 40" role="img" aria-label="Cite">
+  <rect width="90" height="40" rx="20" fill="#3c4a67"/>
+  <g transform="translate(15 10) scale(.83)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11Q3 5 10 4 M3 11H10V19H3Z M14 11Q14 5 21 4 M14 11H21V19H14Z"/></g>
+  <text x="43" y="26" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold">Cite</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="310" viewBox="0 0 1600 310" role="img" aria-labelledby="title desc">
+  <title id="title">TempoLAM</title>
+  <desc id="desc">A robot arm picks up a cube beside an evolving wave. Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".12"><stop stop-color="#d6ebff"/><stop offset=".34" stop-color="#f5faff"/><stop offset=".66" stop-color="#f8f9ff"/><stop offset="1" stop-color="#ffecdb"/></linearGradient>
+    <linearGradient id="link" x2="0.9" y2=".4"><stop stop-color="white"/><stop offset=".56" stop-color="#eff7ff"/><stop offset="1" stop-color="#b8d6fb"/></linearGradient>
+    <linearGradient id="joint" x2=".89" y2=".7"><stop stop-color="#437fe8"/><stop offset="1" stop-color="#16459b"/></linearGradient>
+    <linearGradient id="logotype"><stop stop-color="#1b5bce"/><stop offset="1" stop-color="#3977e7"/></linearGradient>
+    <linearGradient id="warm" x2="1" y2=".15"><stop offset=".25" stop-color="#ff893e" stop-opacity="0"/><stop offset=".52" stop-color="#ff893e"/><stop offset="1" stop-color="#f05d36"/></linearGradient>
+    <linearGradient id="cool"><stop stop-color="#82a9f2"/><stop offset="1" stop-color="#5989eb" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.55" fill="#5989d2" opacity=".27"/></pattern>
+    <clipPath id="frame"><rect width="1600" height="310" rx="30"/></clipPath>
+    <g id="pivot">
+      <circle r="33" fill="url(#link)" stroke="#3568b3" stroke-width="3.5"/>
+      <circle r="22" fill="url(#joint)"/><circle r="12" fill="#b8d7ff"/><circle r="6" fill="#f7fbff"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0H1600V310H0Z"/>
+    <path fill="url(#grid)" d="M0 0H296V310H0Z"/>
+    <path fill="url(#grid)" opacity=".55" d="M1320 0H1600V310H1320Z"/>
+    <g fill="none" stroke="url(#cool)" stroke-width="1.7">
+      <path d="M-8 162 Q130 365 280 290 T540 267" opacity="0.15"/>
+      <path d="M-8 172 Q130 363 280 288 T540 271" opacity="0.17"/>
+      <path d="M-8 182 Q130 361 280 286 T540 275" opacity="0.19"/>
+      <path d="M-8 192 Q130 359 280 284 T540 279" opacity="0.21"/>
+      <path d="M-8 202 Q130 357 280 282 T540 283" opacity="0.23"/>
+      <path d="M-8 212 Q130 355 280 280 T540 287" opacity="0.24"/>
+      <path d="M-8 222 Q130 353 280 278 T540 291" opacity="0.26"/>
+      <path d="M-8 232 Q130 351 280 276 T540 295" opacity="0.28"/>
+      <path d="M-8 242 Q130 349 280 274 T540 299" opacity="0.30"/>
+      <path d="M-8 252 Q130 347 280 272 T540 303" opacity="0.32"/>
+      <path d="M-8 262 Q130 345 280 270 T540 307" opacity="0.34"/>
+      <path d="M-8 272 Q130 343 280 268 T540 311" opacity="0.36"/>
+      <path d="M-8 282 Q130 341 280 266 T540 315" opacity="0.38"/>
+      <path d="M-8 292 Q130 339 280 264 T540 319" opacity="0.40"/>
+      <path d="M-8 302 Q130 337 280 262 T540 323" opacity="0.42"/>
+    </g>
+    <!-- Robot arm and its pick position. -->
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 288H384" stroke="url(#cool)" stroke-width="3"/>
+      <ellipse cx="256" cy="285" rx="57" ry="8" fill="#3568b3" opacity=".12"/>
+      <g stroke="#3568b3" stroke-width="3.5" fill="url(#link)">
+        <path d="M-9 324L-2 278Q1 269 10 269H122Q131 270 134 281L142 324Z"/>
+        <path d="M20 269L25 242Q28 236 35 236H102Q111 236 113 245L118 269Z"/>
+        <path d="M42 224L99 59L147 80L100 244Z"/>
+        <path d="M113 95L134 43L266 102L246 144Z"/>
+        <path d="M235 123H277V168Q277 176 268 176H245Q235 176 235 168Z"/>
+      </g>
+      <path d="M66 196L98 104M162 85L209 106" stroke="#8bb2e8" stroke-width="7"/>
+      <use href="#pivot" transform="translate(70 232) scale(1.19)"/>
+      <use href="#pivot" transform="translate(122 69)"/>
+      <use href="#pivot" transform="translate(256 123) scale(.8)"/>
+      <g stroke="#193e79" fill="#315d9d" stroke-width="3">
+        <rect x="229" y="170" width="54" height="21" rx="6"/>
+        <path d="M239 191L217 207V229L225 234V211L250 191ZM273 191L295 207V229L287 234V211L262 191Z"/>
+      </g>
+      <g stroke="#df6928" stroke-width="2.5">
+        <path d="M231 242L252 231L282 238L262 250Z" fill="#ffce84"/>
+        <path d="M231 242L262 250V281L231 273Z" fill="#ff994d"/>
+        <path d="M262 250L282 238V270L262 281Z" fill="#f27634"/>
+      </g>
+      <path d="M312 228Q337 203 337 157" fill="none" stroke="#4884de" stroke-dasharray="6 9" stroke-width="3.5"/>
+      <path d="M328 161L337 149L346 161" fill="none" stroke="#4884de" stroke-width="4"/>
+    </g>
+    <!-- Each successive cycle takes less time. -->
+    <g fill="none" stroke="url(#warm)" stroke-linecap="round">
+      <path stroke-width="2" opacity="0.18" d="M1110 197.0C1220 202.0 1260 88.0 1330 143.0S1415 304.0 1481 154.0S1568 11.0 1640 88.0"/>
+      <path stroke-width="2" opacity="0.19" d="M1110 200.2C1220 205.7 1260 94.5 1330 146.9S1415 303.3 1481 155.2S1568 19.6 1640 93.8"/>
+      <path stroke-width="2" opacity="0.20" d="M1110 203.5C1220 209.4 1260 101.0 1330 150.8S1415 302.6 1481 156.4S1568 28.1 1640 99.5"/>
+      <path stroke-width="2" opacity="0.21" d="M1110 206.8C1220 213.1 1260 107.5 1330 154.7S1415 301.9 1481 157.6S1568 36.6 1640 105.2"/>
+      <path stroke-width="2" opacity="0.22" d="M1110 210.0C1220 216.8 1260 114.0 1330 158.6S1415 301.2 1481 158.8S1568 45.2 1640 111.0"/>
+      <path stroke-width="2" opacity="0.23" d="M1110 213.2C1220 220.5 1260 120.5 1330 162.5S1415 300.5 1481 160.0S1568 53.8 1640 116.8"/>
+      <path stroke-width="2" opacity="0.25" d="M1110 216.5C1220 224.2 1260 127.0 1330 166.4S1415 299.8 1481 161.2S1568 62.3 1640 122.5"/>
+      <path stroke-width="2" opacity="0.26" d="M1110 219.8C1220 227.9 1260 133.5 1330 170.3S1415 299.1 1481 162.4S1568 70.8 1640 128.2"/>
+      <path stroke-width="2" opacity="0.27" d="M1110 223.0C1220 231.6 1260 140.0 1330 174.2S1415 298.4 1481 163.6S1568 79.4 1640 134.0"/>
+      <path stroke-width="2" opacity="0.28" d="M1110 226.2C1220 235.3 1260 146.5 1330 178.1S1415 297.7 1481 164.8S1568 88.0 1640 139.8"/>
+      <path stroke-width="2" opacity="0.29" d="M1110 229.5C1220 239.0 1260 153.0 1330 182.0S1415 297.0 1481 166.0S1568 96.5 1640 145.5"/>
+      <path stroke-width="2" opacity="0.30" d="M1110 232.8C1220 242.7 1260 159.5 1330 185.9S1415 296.3 1481 167.2S1568 105.1 1640 151.2"/>
+      <path stroke-width="2" opacity="0.31" d="M1110 236.0C1220 246.4 1260 166.0 1330 189.8S1415 295.6 1481 168.4S1568 113.6 1640 157.0"/>
+      <path stroke-width="2" opacity="0.32" d="M1110 239.2C1220 250.1 1260 172.5 1330 193.7S1415 294.9 1481 169.6S1568 122.2 1640 162.8"/>
+      <path stroke-width="2" opacity="0.33" d="M1110 242.5C1220 253.8 1260 179.0 1330 197.6S1415 294.2 1481 170.8S1568 130.7 1640 168.5"/>
+      <path stroke-width="2" opacity="0.34" d="M1110 245.8C1220 257.5 1260 185.5 1330 201.5S1415 293.5 1481 172.0S1568 139.2 1640 174.2"/>
+      <path stroke-width="2" opacity="0.36" d="M1110 249.0C1220 261.2 1260 192.0 1330 205.4S1415 292.8 1481 173.2S1568 147.8 1640 180.0"/>
+      <path stroke-width="2" opacity="0.37" d="M1110 252.2C1220 264.9 1260 198.5 1330 209.3S1415 292.1 1481 174.4S1568 156.3 1640 185.8"/>
+      <path stroke-width="2" opacity="0.38" d="M1110 255.5C1220 268.6 1260 205.0 1330 213.2S1415 291.4 1481 175.6S1568 164.9 1640 191.5"/>
+      <path stroke-width="2" opacity="0.39" d="M1110 258.8C1220 272.3 1260 211.5 1330 217.1S1415 290.7 1481 176.8S1568 173.4 1640 197.2"/>
+      <path stroke-width="2" opacity="0.40" d="M1110 262.0C1220 276.0 1260 218.0 1330 221.0S1415 290.0 1481 178.0S1568 182.0 1640 203.0"/>
+      <path stroke-width="5" d="M1176 145C1261 145 1286 54 1352 140S1442 241 1486 132S1558 10 1617 113"/>
+    </g>
+    <g stroke="#f57e3e" stroke-dasharray="4 8" stroke-width="2" opacity=".65">
+      <path d="M1304 104V277M1419 207V277M1546 43V277"/>
+    </g>
+    <g fill="#f77938" stroke="white" stroke-width="5">
+      <circle cx="1304" cy="103" r="10"/><circle cx="1419" cy="207" r="10"/><circle cx="1546" cy="43" r="10"/>
+    </g>
+    <!-- The three bars of the T carry an event across action chunks. -->
+    <g transform="translate(400 49)">
+      <rect width="112" height="112" rx="30" fill="#102449"/>
+      <path d="M22 34H89" stroke="#f9fcff" stroke-width="14" stroke-linecap="round"/>
+      <path d="M56 34V84" stroke="#f9fcff" stroke-width="14" stroke-linecap="round"/>
+      <path d="M31 58V72" stroke="#6daaff" stroke-width="11" stroke-linecap="round"/>
+      <path d="M81 56V65" stroke="#ff9953" stroke-width="11" stroke-linecap="round"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="538" y="151" font-weight="700" font-size="134" letter-spacing="-7" fill="#102449">Tempo<tspan fill="url(#logotype)">LAM</tspan></text>
+      <g font-size="37" text-anchor="middle" letter-spacing="-.75" fill="#233a61">
+        <text x="800" y="226">Stable Event Content and Adaptive Temporal Alignment</text>
+        <text x="800" y="270">for Long-Horizon Manipulation</text>
+      </g>
+    </g>
+  </g>
+</svg>

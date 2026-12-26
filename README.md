@@ -1,30 +1,90 @@
-# TempoLAM
+<p align="center">
+  <img src="assets/readme/banner.svg" width="100%" alt="TempoLAM — Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation">
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.07906"><img height="38" src="assets/readme/paper.svg" alt="Paper on arXiv"></a>
+  <a href="https://zihengxu-xukespear.github.io/research/tempolam/"><img height="38" src="assets/readme/project.svg" alt="Project page"></a>
+  <a href="#quick-start"><img height="38" src="assets/readme/start.svg" alt="Quick start"></a>
+  <a href="#citation"><img height="38" src="assets/readme/citation.svg" alt="Cite TempoLAM"></a>
+</p>
 
-Code for **TempoLAM: Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation**.
+Placing a cup in a dishwasher can take several action chunks. The goal stays the same even as the arm slows down near the rack. **TempoLAM** remembers that goal and adapts the next chunk to how the robot responded to recent commands.
 
-This repository contains our TempoLAM code for RoboCasa365 and RoboDojo: data preparation, training, evaluation, ablations, and analysis. Datasets, pretrained models, and experiment checkpoints are stored separately.
+<p align="center">
+  <a href="https://zihengxu-xukespear.github.io/assets/tempolam/robodojo-classify-objects.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/robodojo.png">
+    <img width="30%" src="assets/readme/robodojo.webp" alt="RoboDojo — two arms sort objects into three trays. Play the full video.">
+  </picture></a>
+  <a href="https://zihengxu-xukespear.github.io/assets/tempolam/robocasa-load-dishwasher-wrist-center.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/robocasa.png">
+    <img width="67.5%" src="assets/readme/robocasa.webp" alt="RoboCasa365 — a robot loads a cup and bowl into the dishwasher and closes the door. Play the full video.">
+  </picture></a>
+  <br>
+  <sub>3× previews · Full videos &nbsp; <a href="https://zihengxu-xukespear.github.io/assets/tempolam/robodojo-classify-objects.mp4">▶ RoboDojo</a> &nbsp; / &nbsp; <a href="https://zihengxu-xukespear.github.io/assets/tempolam/robocasa-load-dishwasher-wrist-center.mp4">▶ RoboCasa365</a></sub>
+</p>
 
-## Repository contents
+On the left, two arms sort objects into three trays. On the right, the wrist camera sits between two external views as the robot loads a cup and a bowl, then closes the dishwasher.
 
-| Directory | Contents |
-|---|---|
-| `src/tempolam/` | Causal ECE, ATM, event memory, residual XR-1 conditioning, joint training, data and metric utilities. |
-| `scripts/` | Dependency/model/data download, conversion, feature preparation, training, calibration, evaluation and plotting entrypoints. |
-| `configs/` | RoboCasa365/RoboDojo templates, native baselines, ECE-only and ATM-only ablations, and complete pipeline examples. |
-| `integrations/robodojo/` | XR-1 policy plugin and the official RoboDojo evaluator interface. |
-| `environment/` | Dependency profiles, pinned upstream revisions and the recorded RTX 5090 environment. |
-| `tests/` | Unit and integration tests for model behavior, replay, input alignment, data conversion and evaluation. |
-| `docs/` | Installation, data schemas, benchmark workflows, method mapping and a Chinese code overview. |
+<p align="center">
+  <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
+  <a href="#results">Results</a> &nbsp;·&nbsp;
+  <a href="#training-and-calibration">Training</a> &nbsp;·&nbsp;
+  <a href="#evaluation">Evaluation</a> &nbsp;·&nbsp;
+  <a href="docs/code_overview_zh.md">中文</a>
+</p>
 
-The repository contains source and configuration templates. Datasets, pretrained weights, training checkpoints, videos and generated experiment outputs are external inputs or outputs.
+## How it works
 
-## Validation status
+The timeline shows a robot picking up a sponge, scrubbing a cutting board and releasing the sponge. Several replans belong to the same event. During scrubbing, the robot can keep the same intent while adjusting each stroke to the motion it observes.
 
-On an A800, the package built and installed with the pinned dependencies, and 100 unit and integration tests passed. Real XR-1 and DINOv2 weights passed the interface check on synthetic inputs. The public training and calibration commands produced a validation-selected checkpoint from a synthetic fixture. These checks cover installation, model execution and the training interface. See [validation details](VALIDATION.json) and [experiment inputs](docs/paper_alignment.md) for full benchmark runs.
+[![TempoLAM architecture. The Event Content Encoder holds an event code across replans. The Adaptive Temporal Mapper uses that code and recent motion to condition the next action chunk.](assets/readme/architecture.webp)](https://zihengxu-xukespear.github.io/assets/tempolam/architecture.pdf)
 
-## Installation
+1. **Keep the current goal.** The [Event Content Encoder (ECE)](src/tempolam/models.py) reads the instruction, recent observations and past events. It holds one event code until it detects a boundary, then stores the completed event in memory.
+2. **Adapt to the motion.** The [Adaptive Temporal Mapper (ATM)](src/tempolam/runtime.py) uses that same code to interpret recent commands and visual changes over time. Its motion history resets when the event changes.
+3. **Generate the next chunk.** In simulation, [Xiaomi-Robotics-1 (XR-1)](src/tempolam/xr1.py) stays frozen. The event code conditions its state tokens, and the tempo context conditions its action tokens through residual connections.
+
+[Architecture PDF](https://zihengxu-xukespear.github.io/assets/tempolam/architecture.pdf) · [Paper-to-code map](docs/paper_map.md)
+
+## Results
+
+Task success rates reported in the [paper](https://arxiv.org/abs/2612.07906). The Piper comparison uses a fine-tuned XR-1 baseline and 60 trials per method across three tasks.
+
+| Evaluation | XR-1 | TempoLAM | Gain |
+|:--|--:|--:|--:|
+| [RoboCasa365 · Overall](https://arxiv.org/html/2612.07906v1#S4.T1) | 57.4% | **62.3%** | +4.9 pp |
+| [RoboDojo · Long-Horizon](https://arxiv.org/html/2612.07906v1#S4.T2) | 23.67% | **26.75%** | +3.08 pp |
+| [AgileX Piper · Overall](https://arxiv.org/html/2612.07906v1#S4.T3) | 38.3% | **55.0%** | +16.7 pp |
+
+### RoboCasa365 rollouts
+
+In these two examples, XR-1 repeatedly attempts to grasp the sponge or bowl. TempoLAM completes the grasp and goes on to scrub the board or stack the bowls in the cabinet. Each pair shows XR-1 above TempoLAM.
+
+[![Paired XR-1 and TempoLAM rollouts on Scrub Cutting Board and Stack Bowls in Cabinet. Open the original PDF for timestamps and close-ups.](assets/readme/robocasa-rollouts.webp)](https://zihengxu-xukespear.github.io/assets/tempolam/robocasa-rollouts.pdf)
+
+### Real robot
+
+Each row follows one AgileX Piper rollout from left to right. Select a row to see all twelve frames per task.
+
+**01 · Ordered tray stacking** — Arrange three blocks in the tray, then stack the red bar on the green one.
+
+[![Piper arranges the blocks in a blue tray and completes the stack.](assets/readme/piper-ordered-tray.webp)](https://zihengxu-xukespear.github.io/assets/tempolam/piper-rollouts.webp)
+
+**02 · Plate clearing and replacement** — Remove two objects in order, then place the red bar on the plate.
+
+[![Piper clears the plate and places the replacement.](assets/readme/piper-plate-clearing.webp)](https://zihengxu-xukespear.github.io/assets/tempolam/piper-rollouts.webp)
+
+**03 · Two-pair block stacking** — Stack yellow on red, then blue on green.
+
+[![Piper completes two stacks of colored blocks.](assets/readme/piper-block-stacking.webp)](https://zihengxu-xukespear.github.io/assets/tempolam/piper-rollouts.webp)
+
+[Full sequences](https://zihengxu-xukespear.github.io/assets/tempolam/piper-rollouts.webp) · [Original figure (PDF)](https://zihengxu-xukespear.github.io/assets/tempolam/piper-rollouts.pdf)
+
+## Quick start
+
+This repository provides the **RoboCasa365 and RoboDojo simulation workflows** from data preparation through training, evaluation, ablations and analysis. Supply datasets and model checkpoints separately.
+
+### Installation
 
 Follow [installation.md](docs/installation.md) for the pinned Python 3.12 dependencies and upstream revisions. Run commands from this directory on Linux:
 
@@ -39,7 +99,7 @@ source "$TEMPOLAM_ENV/bin/activate"
 
 Use the `xr1` profile and CUDA 12.8 for XR-1 training and inference. RoboDojo uses a separate policy profile and simulator environment. The `data` and `uvd` profiles provide dataset conversion and event decomposition dependencies.
 
-## Dependencies and data
+### Dependencies and data
 
 - [Xiaomi-Robotics-1](https://huggingface.co/XiaomiRobotics): native model and matching processor.
 - [DINOv2](https://github.com/facebookresearch/dinov2): ViT-B/14 visual features.
@@ -48,7 +108,7 @@ Use the `xr1` profile and CUDA 12.8 for XR-1 training and inference. RoboDojo us
 
 Use `scripts/fetch_dependencies.py` and `scripts/download_models.py` for external dependencies and models. Follow the [RoboCasa data guide](docs/robocasa_data.md) or [RoboDojo data guide](docs/robodojo_data.md) for download and conversion. Store generated assets outside this source directory.
 
-## Complete simulation workflow
+### Complete simulation workflow
 
 The [simulation workflow](docs/simulation_pipeline.md) connects data conversion, visual/language features, trajectory splits, native input caches, training, boundary calibration, and evaluation.
 
@@ -87,7 +147,19 @@ Observation-interval interventions use `--intervention observation` with multipl
 
 RoboDojo uses the [official evaluation integration](docs/robodojo_evaluation.md), including Score and success-rate aggregation. See [evaluation protocols](docs/paper_alignment.md) for cohort and metric definitions.
 
-## Analysis and documentation
+## Repository guide
+
+| Directory | Contents |
+|:--|:--|
+| [`src/tempolam/`](src/tempolam/) | ECE, ATM, event memory, XR-1 conditioning, training and metrics |
+| [`scripts/`](scripts/) | Data preparation, training, calibration, evaluation and plotting |
+| [`configs/`](configs/) | Benchmark templates, native baselines and component ablations |
+| [`integrations/robodojo/`](integrations/robodojo/) | XR-1 plugin and official RoboDojo evaluator interface |
+| [`environment/`](environment/) | Dependency profiles, pinned revisions and the recorded RTX 5090 environment |
+| [`tests/`](tests/) | Unit and integration tests |
+| [`docs/`](docs/) | Installation, schemas, benchmark workflows and method mapping |
+
+### Analysis
 
 - `scripts/export_event_embeddings.py`: export representations at annotated causal event entries.
 - `scripts/evaluate_retrieval.py`: cosine Recall@1 globally and within tasks, averaged equally across trajectories.
@@ -96,6 +168,24 @@ RoboDojo uses the [official evaluation integration](docs/robodojo_evaluation.md)
 - `scripts/profile_inference.py`: measure preprocessing and policy latency, P50/P95, and peak reserved GPU memory.
 
 See the [Chinese code overview](docs/code_overview_zh.md), [method-to-code map](docs/paper_map.md) and [implementation and validation details](docs/reproduction_status.md). Third-party licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+### Validation
+
+The [recorded CUDA checks](VALIDATION.json) cover installation, 100 unit and integration tests, and XR-1 and DINOv2 execution with real weights on synthetic inputs. The training and calibration commands produced a validation-selected checkpoint on a synthetic fixture. See [experiment inputs](docs/paper_alignment.md) for the assets needed to reproduce the paper results.
+
+## Citation
+
+```bibtex
+@misc{xu2026tempolamstableeventcontent,
+  title         = {{TempoLAM}: Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation},
+  author        = {Ziheng Xu and Huaidong Zhang},
+  year          = {2026},
+  eprint        = {2612.07906},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.07906}
+}
+```
 
 ## License
 
